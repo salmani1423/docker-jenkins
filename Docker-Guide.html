@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐳 Docker Compose Complete Guide - Spring Boot Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e4e4e4;
+            line-height: 1.8;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        .header {
+            text-align: center;
+            padding: 50px 30px;
+            background: linear-gradient(145deg, #0d7377, #14919b);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .subtitle {
+            font-size: 1.3em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .docker-logo {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        /* Section Styles */
+        .section {
+            background: linear-gradient(145deg, #1e2a4a, #1a2340);
+            border-radius: 16px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #00d9ff;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #0d7377;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title .icon {
+            font-size: 1.2em;
+        }
+
+        /* Phase Cards */
+        .phase-card {
+            background: linear-gradient(145deg, #252f4a, #1e2740);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #00d9ff;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .phase-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 25px rgba(0, 217, 255, 0.2);
+        }
+
+        .phase-card.phase-1 { border-left-color: #ff6b6b; }
+        .phase-card.phase-2-1 { border-left-color: #ffd93d; }
+        .phase-card.phase-2-2 { border-left-color: #6bcb77; }
+        .phase-card.phase-3 { border-left-color: #4d96ff; }
+
+        .phase-title {
+            font-size: 1.4em;
+            color: #fff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .phase-badge {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            font-weight: bold;
+        }
+
+        .phase-card.phase-2-1 .phase-badge { background: linear-gradient(135deg, #ffd93d, #f0c419); color: #1a1a2e; }
+        .phase-card.phase-2-2 .phase-badge { background: linear-gradient(135deg, #6bcb77, #4caf50); }
+        .phase-card.phase-3 .phase-badge { background: linear-gradient(135deg, #4d96ff, #3b82f6); }
+
+        /* Code Blocks */
+        .code-block {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            overflow-x: auto;
+            border: 1px solid #30363d;
+            position: relative;
+        }
+
+        .code-block::before {
+            content: attr(data-filename);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(90deg, #238636, #1a7f37);
+            padding: 8px 20px;
+            border-radius: 12px 12px 0 0;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .code-block.dockerfile::before { background: linear-gradient(90deg, #0db7ed, #0998c7); }
+        .code-block.compose::before { background: linear-gradient(90deg, #ff6b6b, #ee5a5a); }
+        .code-block.command::before { background: linear-gradient(90deg, #6c5ce7, #5b4cdb); }
+
+        .code-block pre {
+            margin-top: 35px;
+            color: #c9d1d9;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.95em;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .code-block code {
+            color: #c9d1d9;
+        }
+
+        /* Syntax Highlighting */
+        .keyword { color: #ff7b72; }
+        .string { color: #a5d6ff; }
+        .comment { color: #8b949e; font-style: italic; }
+        .command { color: #79c0ff; }
+        .param { color: #ffa657; }
+        .number { color: #79c0ff; }
+
+        /* Flow Diagram */
+        .flow-diagram {
+            background: linear-gradient(145deg, #1a2035, #151929);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 25px 0;
+            border: 2px dashed #30363d;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: flex-start;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0, 217, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #00d9ff, #00b4d8);
+            color: #1a1a2e;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            color: #00d9ff;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .step-content p {
+            color: #b0b0b0;
+        }
+
+        /* Arrow Connector */
+        .arrow-down {
+            text-align: center;
+            font-size: 2em;
+            color: #00d9ff;
+            margin: 10px 0;
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #0d7377, #14919b);
+            color: #fff;
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid #30363d;
+            background: #1e2740;
+        }
+
+        .comparison-table tr:hover td {
+            background: #252f4a;
+        }
+
+        .comparison-table .highlight {
+            color: #6bcb77;
+            font-weight: bold;
+        }
+
+        .comparison-table .dimmed {
+            color: #ff6b6b;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(145deg, #1e3a5f, #1a3050);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #00d9ff;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .info-box.warning {
+            background: linear-gradient(145deg, #5f3a1e, #503010);
+            border-left-color: #ffd93d;
+        }
+
+        .info-box.success {
+            background: linear-gradient(145deg, #1e5f3a, #105030);
+            border-left-color: #6bcb77;
+        }
+
+        .info-box-icon {
+            font-size: 1.8em;
+        }
+
+        .info-box-content h4 {
+            color: #00d9ff;
+            margin-bottom: 8px;
+        }
+
+        .info-box.warning .info-box-content h4 { color: #ffd93d; }
+        .info-box.success .info-box-content h4 { color: #6bcb77; }
+
+        /* Visual Diagram Box */
+        .visual-box {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+            overflow-x: auto;
+            border: 1px solid #30363d;
+        }
+
+        .visual-box pre {
+            color: #8b949e;
+            margin: 0;
+        }
+
+        .visual-box .highlight-text { color: #58a6ff; }
+        .visual-box .success-text { color: #6bcb77; }
+        .visual-box .warning-text { color: #ffd93d; }
+        .visual-box .error-text { color: #ff6b6b; }
+
+        /* Line Explanation */
+        .line-explanation {
+            background: linear-gradient(145deg, #252f4a, #1e2740);
+            border-radius: 12px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .line-header {
+            background: linear-gradient(90deg, #6c5ce7, #5b4cdb);
+            padding: 12px 20px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 1em;
+        }
+
+        .line-body {
+            padding: 20px;
+        }
+
+        .line-body ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .line-body li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .line-body li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #00d9ff;
+        }
+
+        /* Analogy Box */
+        .analogy-box {
+            background: linear-gradient(145deg, #3d1f5c, #2d1545);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 2px solid #9b59b6;
+        }
+
+        .analogy-box h4 {
+            color: #e056fd;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 50px;
+            background: linear-gradient(145deg, #0d7377, #14919b);
+            border-radius: 20px;
+        }
+
+        .footer h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .footer p {
+            opacity: 0.9;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: #fff;
+                color: #000;
+                padding: 20px;
+            }
+
+            .section, .phase-card, .code-block, .flow-diagram,
+            .info-box, .visual-box, .line-explanation, .analogy-box {
+                background: #f5f5f5 !important;
+                color: #000 !important;
+                border: 1px solid #ccc !important;
+                box-shadow: none !important;
+            }
+
+            .header, .footer {
+                background: #0d7377 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .code-block pre, .visual-box pre {
+                color: #000 !important;
+            }
+
+            .section-title, .phase-title h3, .step-content h4,
+            .info-box-content h4, .analogy-box h4 {
+                color: #0d7377 !important;
+            }
+
+            .phase-card:hover {
+                transform: none;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .flow-step {
+                flex-direction: column;
+            }
+
+            .step-number {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="docker-logo">🐳</div>
+            <h1>Docker Compose Complete Guide</h1>
+            <p class="subtitle">Spring Boot Application Dockerization - Step by Step 🚀</p>
+        </div>
+
+        <!-- Command Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">⚡</span>
+                The Magic Command
+            </h2>
+            <div class="code-block command" data-filename="Terminal Command">
+                <pre>docker-compose up --build</pre>
+            </div>
+            <p style="text-align: center; font-size: 1.2em; color: #00d9ff; margin-top: 20px;">
+                Ye ek command poora application build aur run kar deta hai! 🎉
+            </p>
+        </div>
+
+        <!-- Project Files -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">📁</span>
+                Project Files
+            </h2>
+
+            <div class="code-block dockerfile" data-filename="Dockerfile">
+                <pre><span class="comment"># Build stage</span>
+<span class="keyword">FROM</span> maven:3.9-eclipse-temurin-17 <span class="keyword">AS</span> build
+<span class="keyword">WORKDIR</span> /app
+<span class="keyword">COPY</span> pom.xml .
+<span class="keyword">COPY</span> src ./src
+<span class="keyword">RUN</span> mvn clean package -DskipTests
+
+<span class="comment"># Runtime stage</span>
+<span class="keyword">FROM</span> eclipse-temurin:17-jre-alpine
+<span class="keyword">WORKDIR</span> /app
+<span class="keyword">COPY</span> <span class="param">--from=build</span> /app/target/*.jar app.jar
+<span class="keyword">EXPOSE</span> <span class="number">8080</span>
+<span class="keyword">ENTRYPOINT</span> [<span class="string">"java"</span>, <span class="string">"-jar"</span>, <span class="string">"app.jar"</span>]</pre>
+            </div>
+
+            <div class="code-block compose" data-filename="docker-compose.yml">
+                <pre><span class="keyword">services:</span>
+  <span class="param">app:</span>
+    <span class="keyword">build:</span> <span class="string">.</span>
+    <span class="keyword">container_name:</span> <span class="string">docker-jenkins-test</span>
+    <span class="keyword">ports:</span>
+      - <span class="string">"8080:8080"</span>
+    <span class="keyword">restart:</span> <span class="string">unless-stopped</span></pre>
+            </div>
+        </div>
+
+        <!-- Phase 1 -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">📖</span>
+                Phase 1: Docker Compose Reads Configuration
+            </h2>
+
+            <div class="phase-card phase-1">
+                <div class="phase-title">
+                    <span class="phase-badge">PHASE 1</span>
+                    Configuration Reading
+                </div>
+
+                <p style="margin-bottom: 20px;">
+                    Jab aap <code>docker-compose up --build</code> run karte ho, sabse pehle Docker Compose
+                    <strong>docker-compose.yml</strong> file dhundhta hai aur parse karta hai.
+                </p>
+
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>docker-compose.yml dhundho</h4>
+                            <p>Current directory mein file search hoti hai</p>
+                        </div>
+                    </div>
+                    <div class="arrow-down">↓</div>
+                    <div class="flow-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>File Parse karo</h4>
+                            <p>YAML file read karke samjho ki kya karna hai</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-box-icon">💡</div>
+                    <div class="info-box-content">
+                        <h4>Docker Compose ne kya samjha?</h4>
+                        <ul style="margin-top: 10px;">
+                            <li><strong>build: .</strong> → Current folder mein Dockerfile hai</li>
+                            <li><strong>container_name</strong> → Container ka naam "docker-jenkins-test" rakhna hai</li>
+                            <li><strong>ports: "8080:8080"</strong> → Host:Container port mapping</li>
+                            <li><strong>restart: unless-stopped</strong> → Auto-restart on crash</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 2 Stage 1 -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">🔨</span>
+                Phase 2 - Stage 1: Build Stage
+            </h2>
+
+            <div class="phase-card phase-2-1">
+                <div class="phase-title">
+                    <span class="phase-badge">STAGE 1</span>
+                    Maven Build Environment
+                </div>
+
+                <p style="margin-bottom: 20px;">
+                    Is stage mein code compile hota hai aur JAR file banti hai. Ye temporary stage hai
+                    jo baad mein discard ho jayegi.
+                </p>
+
+                <!-- Line 1 -->
+                <div class="line-explanation">
+                    <div class="line-header">
+                        FROM maven:3.9-eclipse-temurin-17 AS build
+                    </div>
+                    <div class="line-body">
+                        <ul>
+                            <li>Docker Hub se Maven + JDK 17 image download hoti hai (~800MB)</li>
+                            <li>Is image mein Maven aur Java already installed hai</li>
+                            <li>"AS build" = is stage ka naam "build" rakh diya</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Line 2 -->
+                <div class="line-explanation">
+                    <div class="line-header">
+                        WORKDIR /app
+                    </div>
+                    <div class="line-body">
+                        <ul>
+                            <li>Container ke andar /app folder create hota hai</li>
+                            <li>Same as: <code>mkdir /app && cd /app</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Line 3 -->
+                <div class="line-explanation">
+                    <div class="line-header">
+                        COPY pom.xml .
+                    </div>
+                    <div class="line-body">
+                        <ul>
+                            <li><strong>pom.xml</strong> = SOURCE (Tumhara Computer)</li>
+                            <li><strong>.</strong> = DESTINATION (Container: /app/)</li>
+                            <li>Format: COPY &lt;Host&gt; &lt;Container&gt;</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Line 4 -->
+                <div class="line-explanation">
+                    <div class="line-header">
+                        COPY src ./src
+                    </div>
+                    <div class="line-body">
+                        <ul>
+                            <li><strong>src</strong> = SOURCE (Tumhara Computer ka src/ folder)</li>
+                            <li><strong>./src</strong> = DESTINATION (Container: /app/src/)</li>
+                            <li>Poora source code container mein copy hota hai</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Line 5 -->
+                <div class="line-explanation">
+                    <div class="line-header">
+                        RUN mvn clean package -DskipTests
+                    </div>
+                    <div class="line-body">
+                        <ul>
+                            <li><strong>mvn clean</strong> = Purani build files delete karo</li>
+                            <li><strong>mvn package</strong> = Dependencies download + Compile + JAR create</li>
+                            <li><strong>-DskipTests</strong> = Tests skip karo (time bachao)</li>
+                            <li>Result: <code>/app/target/docker-jenkins-test-0.0.1-SNAPSHOT.jar</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="visual-box">
+                    <pre>
+<span class="warning-text">STAGE 1 COMPLETE!</span>
+
+Container mein ab:
+/app/
+├── pom.xml
+├── src/
+│   └── main/
+│       └── java/
+│           └── ...
+└── target/
+    └── <span class="success-text">docker-jenkins-test-0.0.1-SNAPSHOT.jar</span>  ← <span class="highlight-text">YE CHAHIYE!</span>
+
+Total size: ~800MB (Maven + JDK + Source + JAR)
+<span class="error-text">But humein sirf JAR chahiye! → Stage 2 mein solve hoga</span>
+                    </pre>
+                </div>
+
+                <div class="analogy-box">
+                    <h4>🍰 Kitchen Analogy</h4>
+                    <p>Stage 1 = Kitchen mein cake banana. Kitchen mein oven, mixer, ingredients sab hai.
+                    Cake ban gaya but kitchen messy hai. Hum sirf cake chahte hain, kitchen nahi!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 2 Stage 2 -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">📦</span>
+                Phase 2 - Stage 2: Runtime Stage
+            </h2>
+
+            <div class="phase-card phase-2-2">
+                <div class="phase-title">
+                    <span class="phase-badge">STAGE 2</span>
+                    Lightweight Runtime Environment
+                </div>
+
+                <p style="margin-bottom: 20px;">
+                    Ye FINAL stage hai. Ek fresh lightweight image start hoti hai aur Stage 1 se sirf JAR copy hota hai.
+                </p>
+
+                <!-- Line 1 -->
+                <div class="line-explanation">
+                    <div class="line-header">
+                        FROM eclipse-temurin:17-jre-alpine
+                    </div>
+                    <div class="line-body">
+                        <ul>
+                            <li>NAYI fresh lightweight image start hoti hai</li>
+                            <li><strong>JRE</strong> = Java Runtime Environment (sirf run karne ke liye)</li>
+                            <li><strong>Alpine</strong> = Bahut chhota Linux OS (~5MB)</li>
+                            <li>Maven ❌ JDK ❌ Source Code ❌ - kuch nahi hai!</li>
+                            <li>Size: ~150MB only</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Line 2 -->
+                <div class="line-explanation">
+                    <div class="line-header">
+                        WORKDIR /app
+                    </div>
+                    <div class="line-body">
+                        <ul>
+                            <li>Naya /app folder create (ye NAYA container hai)</li>
+                            <li>Stage 1 ka /app alag tha, ye alag hai</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Line 3 - IMPORTANT -->
+                <div class="line-explanation" style="border: 2px solid #6bcb77;">
+                    <div class="line-header" style="background: linear-gradient(90deg, #6bcb77, #4caf50);">
+                        COPY --from=build /app/target/*.jar app.jar ⭐ IMPORTANT
+                    </div>
+                    <div class="line-body">
+                        <ul>
+                            <li><strong>--from=build</strong> = Stage 1 (naam "build" tha) se copy karo</li>
+                            <li><strong>/app/target/*.jar</strong> = SOURCE (Stage 1 ka path)</li>
+                            <li><strong>app.jar</strong> = DESTINATION (Stage 2: /app/app.jar)</li>
+                            <li>Sirf JAR copy hua, baaki sab (Maven, JDK, source) DISCARD!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Line 4 -->
+                <div class="line-explanation">
+                    <div class="line-header">
+                        EXPOSE 8080
+                    </div>
+                    <div class="line-body">
+                        <ul>
+                            <li>Ye sirf DOCUMENTATION hai</li>
+                            <li>Docker ko batata hai: "8080 port use hoga"</li>
+                            <li>Actually port OPEN nahi karta (wo docker-compose mein hota hai)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Line 5 -->
+                <div class="line-explanation">
+                    <div class="line-header">
+                        ENTRYPOINT ["java", "-jar", "app.jar"]
+                    </div>
+                    <div class="line-body">
+                        <ul>
+                            <li>Container START hone pe ye command run hoga</li>
+                            <li>Same as terminal mein: <code>java -jar app.jar</code></li>
+                            <li>Spring Boot application start hota hai</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="visual-box">
+                    <pre>
+<span class="success-text">STAGE 2 COMPLETE! - FINAL IMAGE</span>
+
+┌─────────────────────────────────┐         ┌─────────────────────────────────┐
+│   STAGE 1 (build)               │         │   STAGE 2 (runtime)             │
+│   <span class="warning-text">800MB - DISCARDED</span>             │         │   <span class="success-text">FINAL IMAGE</span>                   │
+│                                 │         │                                 │
+│  /app/                          │         │  /app/                          │
+│  ├── pom.xml       <span class="error-text">❌</span>           │         │  │                               │
+│  ├── src/          <span class="error-text">❌</span>           │         │  │                               │
+│  └── target/                    │         │  │                               │
+│      └── *.jar ─────────────────────────────► └── app.jar <span class="success-text">✅</span>               │
+│                                 │  COPY   │                                 │
+│  Maven <span class="error-text">❌</span>                       │         │  <span class="success-text">Only ~180MB!</span>                  │
+│  JDK <span class="error-text">❌</span>                         │         │                                 │
+│  Source code <span class="error-text">❌</span>                 │         │                                 │
+└─────────────────────────────────┘         └─────────────────────────────────┘
+                    </pre>
+                </div>
+
+                <!-- Comparison Table -->
+                <h4 style="color: #00d9ff; margin: 25px 0 15px;">JDK vs JRE Comparison</h4>
+                <table class="comparison-table">
+                    <tr>
+                        <th>Aspect</th>
+                        <th>JDK (Stage 1)</th>
+                        <th>JRE (Stage 2)</th>
+                    </tr>
+                    <tr>
+                        <td>Purpose</td>
+                        <td>Compile + Run</td>
+                        <td class="highlight">Only Run</td>
+                    </tr>
+                    <tr>
+                        <td>Size</td>
+                        <td class="dimmed">~400MB</td>
+                        <td class="highlight">~150MB</td>
+                    </tr>
+                    <tr>
+                        <td>Contains Compiler</td>
+                        <td>Yes</td>
+                        <td class="highlight">No (not needed)</td>
+                    </tr>
+                    <tr>
+                        <td>Used In</td>
+                        <td>Build Stage</td>
+                        <td class="highlight">Final Image</td>
+                    </tr>
+                </table>
+
+                <div class="analogy-box">
+                    <h4>🍰 Kitchen Analogy Continued</h4>
+                    <p>Stage 2 = Cake ko clean plate mein serve karna. Kitchen ka mess (Maven, JDK, source)
+                    peeche reh gaya. Customer ko sirf beautiful cake (JAR) milta hai!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">🚀</span>
+                Phase 3: Container Creation & Startup
+            </h2>
+
+            <div class="phase-card phase-3">
+                <div class="phase-title">
+                    <span class="phase-badge">PHASE 3</span>
+                    Container Running
+                </div>
+
+                <p style="margin-bottom: 20px;">
+                    Image build ho gayi! Ab container create hoga aur Spring Boot application start hogi.
+                </p>
+
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Image Ready</h4>
+                            <p>docker-jenkins-test image (~180MB) build complete</p>
+                        </div>
+                    </div>
+                    <div class="arrow-down">↓</div>
+                    <div class="flow-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>Container Create</h4>
+                            <p>Image se container banao, naam "docker-jenkins-test" rakho</p>
+                        </div>
+                    </div>
+                    <div class="arrow-down">↓</div>
+                    <div class="flow-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>Port Mapping</h4>
+                            <p>Host:8080 → Container:8080 connect karo</p>
+                        </div>
+                    </div>
+                    <div class="arrow-down">↓</div>
+                    <div class="flow-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h4>ENTRYPOINT Execute</h4>
+                            <p><code>java -jar app.jar</code> command run hota hai</p>
+                        </div>
+                    </div>
+                    <div class="arrow-down">↓</div>
+                    <div class="flow-step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <h4>Spring Boot Startup</h4>
+                            <p>Tomcat start → Controllers register → Application READY!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Port Mapping Explanation -->
+                <div class="info-box">
+                    <div class="info-box-icon">🔌</div>
+                    <div class="info-box-content">
+                        <h4>Port Mapping: "8080:8080"</h4>
+                        <p style="font-family: monospace; margin-top: 10px;">
+                            ports: "8080:8080"<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;────&nbsp;&nbsp;────<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── Container ka port<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── Host (tumhara computer) ka port
+                        </p>
+                    </div>
+                </div>
+
+                <div class="visual-box">
+                    <pre>
+<span class="success-text">REQUEST FLOW</span>
+
+┌──────────┐    ┌──────────┐    ┌──────────────────────────────┐
+│          │    │          │    │         CONTAINER            │
+│ <span class="highlight-text">Browser</span>  │    │   Host   │    │                              │
+│          │    │          │    │  ┌────────────────────────┐  │
+│          │    │          │    │  │    Spring Boot App     │  │
+│   GET    │    │  Port    │    │  │                        │  │
+│  /test   │───▶│  8080    │───▶│  │  ┌──────────────────┐  │  │
+│          │    │          │    │  │  │  <span class="warning-text">TestController</span>  │  │  │
+│          │◀───│          │◀───│  │  │                  │  │  │
+│ Response │    │          │    │  │  │  GET /test       │  │  │
+│          │    │          │    │  │  │  return <span class="success-text">"program │  │  │
+└──────────┘    └──────────┘    │  │  │   is running..." </span>│  │  │
+                                │  │  └──────────────────┘  │  │
+<span class="success-text">"program is                     </span>│  └────────────────────────┘  │
+<span class="success-text"> running..."</span>                    │         Port 8080            │
+                                └──────────────────────────────┘
+                    </pre>
+                </div>
+
+                <div class="info-box success">
+                    <div class="info-box-icon">✅</div>
+                    <div class="info-box-content">
+                        <h4>Application Ready!</h4>
+                        <p>Browser mein jaao: <strong>http://localhost:8080/test</strong></p>
+                        <p>Response milega: <strong>"program is running........"</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image vs Container -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">📚</span>
+                Image vs Container
+            </h2>
+
+            <table class="comparison-table">
+                <tr>
+                    <th>Aspect</th>
+                    <th>Docker Image</th>
+                    <th>Docker Container</th>
+                </tr>
+                <tr>
+                    <td>Definition</td>
+                    <td>Template / Blueprint</td>
+                    <td class="highlight">Running Instance</td>
+                </tr>
+                <tr>
+                    <td>State</td>
+                    <td>Read-only</td>
+                    <td class="highlight">Read-write</td>
+                </tr>
+                <tr>
+                    <td>Storage</td>
+                    <td>Stored on disk</td>
+                    <td class="highlight">Running in memory</td>
+                </tr>
+                <tr>
+                    <td>Analogy</td>
+                    <td>Recipe / House Plan</td>
+                    <td class="highlight">Actual Dish / House</td>
+                </tr>
+                <tr>
+                    <td>OOP Analogy</td>
+                    <td>Class</td>
+                    <td class="highlight">Object</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Multi-Stage Benefits -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">🎯</span>
+                Multi-Stage Build Benefits
+            </h2>
+
+            <table class="comparison-table">
+                <tr>
+                    <th>Aspect</th>
+                    <th>Single Stage</th>
+                    <th>Multi-Stage (Current)</th>
+                </tr>
+                <tr>
+                    <td>Final Image Size</td>
+                    <td class="dimmed">~800MB</td>
+                    <td class="highlight">~180MB</td>
+                </tr>
+                <tr>
+                    <td>Contains Maven</td>
+                    <td class="dimmed">Yes (not needed)</td>
+                    <td class="highlight">No</td>
+                </tr>
+                <tr>
+                    <td>Contains Source Code</td>
+                    <td class="dimmed">Yes (security risk)</td>
+                    <td class="highlight">No</td>
+                </tr>
+                <tr>
+                    <td>Attack Surface</td>
+                    <td class="dimmed">Large</td>
+                    <td class="highlight">Minimal</td>
+                </tr>
+                <tr>
+                    <td>Download/Deploy Time</td>
+                    <td class="dimmed">Slow</td>
+                    <td class="highlight">Fast</td>
+                </tr>
+            </table>
+
+            <div class="visual-box">
+                <pre>
+<span class="highlight-text">MULTI-STAGE BUILD SUMMARY</span>
+
+   STAGE 1 (Build)              STAGE 2 (Runtime)
+   ───────────────              ─────────────────
+
+   Maven      ─────┐
+   JDK        ─────┼────► <span class="error-text">DISCARDED ❌</span>
+   Source     ─────┤
+   pom.xml    ─────┘
+
+   JAR file   ──────────────────────────► <span class="success-text">KEPT ✅</span>
+
+   <span class="error-text">800MB</span>                        <span class="success-text">180MB</span>
+                </pre>
+            </div>
+        </div>
+
+        <!-- Complete Flow -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">🔄</span>
+                Complete Flow Summary
+            </h2>
+
+            <div class="visual-box">
+                <pre>
+<span class="highlight-text">docker-compose up --build</span>
+         │
+         ▼
+┌─────────────────┐
+│ <span class="error-text">PHASE 1</span>         │  docker-compose.yml padho
+│ Read Config     │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│ <span class="warning-text">PHASE 2</span>         │
+│ Stage 1: BUILD  │  Maven + JDK image → Compile → JAR create
+│                 │  (800MB temporary)
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│ <span class="success-text">PHASE 2</span>         │
+│ Stage 2: RUNTIME│  JRE image → Sirf JAR copy
+│                 │  (180MB final)
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│ <span class="highlight-text">PHASE 3</span>         │
+│ Container Start │  Container create → Port map → java -jar
+│                 │  Spring Boot start → READY!
+└────────┬────────┘
+         │
+         ▼
+   ┌───────────┐
+   │  <span class="success-text">READY!</span>   │
+   │           │
+   │  <span class="highlight-text">localhost:8080/test</span>
+   └───────────┘
+                </pre>
+            </div>
+        </div>
+
+        <!-- Quick Reference -->
+        <div class="section">
+            <h2 class="section-title">
+                <span class="icon">📋</span>
+                Quick Reference Commands
+            </h2>
+
+            <div class="code-block command" data-filename="Useful Commands">
+                <pre><span class="comment"># Build aur run karo</span>
+docker-compose up --build
+
+<span class="comment"># Background mein run karo</span>
+docker-compose up --build -d
+
+<span class="comment"># Logs dekho</span>
+docker-compose logs -f
+
+<span class="comment"># Container stop karo</span>
+docker-compose down
+
+<span class="comment"># Running containers dekho</span>
+docker ps
+
+<span class="comment"># Image size dekho</span>
+docker images</pre>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <h3>🎉 Congratulations!</h3>
+            <p>Ab aap Docker Compose ka complete flow samajh gaye ho!</p>
+            <p style="margin-top: 15px; opacity: 0.8;">
+                Made with ❤️ for Spring Boot Developers
+            </p>
+        </div>
+    </div>
+</body>
+</html>
